@@ -74,11 +74,11 @@ brew bundle
 stow -t ~ ghostty tmux starship btop fastfetch nvim zsh aerospace borders lazygit
 ```
 
-Both manifests are deliberately a subset of what the machine has installed, so never run `brew bundle cleanup` against either one. Cleanup treats anything missing from the file as unwanted and uninstalls it, which here means every untracked package.
+Both manifests are deliberately a subset of what the machine has installed, so never run `brew bundle cleanup` against either one. Cleanup treats anything missing from the file as unwanted and uninstalls it, which here means every untracked package. Do not reconcile the manifests against the installed packages either; add an entry only if a configuration or the shared toolchain needs it.
 
-Stow refuses to overwrite a real file that already exists at a target path. Move or delete any pre-existing configuration first, then restow. Verify a link with `ls -l ~/.config/ghostty`, which should resolve into the clone.
+Stow refuses to overwrite a real file that already exists at a target path. Move or delete any pre-existing configuration first, then restow. Verify a link with `ls -l ~/.config/ghostty`, which should resolve into the clone. `~/.zshrc`, `~/.zshenv`, and `~/.config/starship.toml` are linked as single files; a tool that replaces one instead of editing it breaks the link, and the package must be restowed.
 
-Neovim installs its plugins on first launch through `vim.pack`, pinned by [`nvim/.config/nvim/nvim-pack-lock.json`](nvim/.config/nvim/nvim-pack-lock.json). The choice is recorded in [ADR 0011](docs/adr/0011-manage-neovim-plugins-with-vim-pack.md).
+Neovim installs its plugins on first launch through `vim.pack`, pinned by [`nvim/.config/nvim/nvim-pack-lock.json`](nvim/.config/nvim/nvim-pack-lock.json). The choice is recorded in [ADR 0011](docs/adr/0011-manage-neovim-plugins-with-vim-pack.md). Mason installs several language servers through npm, which is why `node` is in the core `Brewfile`.
 
 To remove a package, run `stow -D -t ~ <package>`. To relink after adding files, run `stow -R -t ~ <package>`.
 
@@ -160,7 +160,7 @@ Plugin setup lives under `nvim/.config/nvim/lua/config/plugins/`, grouped by are
 
 ### Windows
 
-AeroSpace tiles windows into virtual workspaces, and its own bindings hold the window commands, with two named modes for the rarer ones. Raycast on `cmd space` is the launcher. The modifier is `alt`.
+AeroSpace tiles windows into virtual workspaces, and its own bindings hold the window commands, with two named modes for the rarer ones. Raycast on `cmd space` is the launcher; its settings are not stored in this repository. The modifier is `alt`.
 
 | Keybinding | Action |
 |-----------|--------|
@@ -176,6 +176,8 @@ AeroSpace tiles windows into virtual workspaces, and its own bindings hold the w
 Resize mode maps `h` `j` `k` `l` to resize the focused window, `-` and `=` to resize smart, `b` to balance, and `enter` or `esc` to return to the main mode. Service mode offers join (`h` `j` `k` `l` join with that direction), layout (`t` tiles, `a` accordion, `s` floating), fullscreen (`f`), balance (`b`), flatten (`r`), and config reload (`c`), staying active until `enter` or `esc` returns to the main mode.
 
 Workspaces exist lazily and are pinned to displays in two even halves, 1 to 4 on the display carrying the menu bar and 5 to 8 on the other, so a workspace number always means the same screen. The pins name no monitor, only AeroSpace's `main` and `secondary` patterns, so the same halves apply to a laptop panel with one external and to two externals with the lid closed. Which physical display holds 1 to 4 is chosen by dragging the menu bar in System Settings, Displays. With a single display connected `secondary` matches nothing and every workspace opens on the one screen. Focus movement crosses Neovim split and tmux pane boundaries through a small bridge, `nvim/.config/nvim/lua/config/aerospace-focus.lua` and `aerospace/.config/aerospace/scripts/focus.sh`, so one gesture walks from a Neovim split to a tmux pane to the next window to the other display. The tmux step runs only while Ghostty is focused, and a zoomed pane or a pane at the edge hands off to AeroSpace.
+
+System Integrity Protection stays enabled because this machine holds infrastructure credentials, which rules out window managers that need a scripting addition.
 
 AeroSpace needs Accessibility permission, granted through System Settings. The command and option swap for the external keyboard lives in System Settings, Keyboard, Modifier Keys.
 
